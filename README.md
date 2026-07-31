@@ -17,6 +17,8 @@ uv run moderation-lab sweep --config configs/example-sweep.yaml
 
 `doctor` reports the selected device, PyTorch CUDA build, GPU name, and available VRAM. On this Windows machine, the project is configured to install the CUDA-enabled PyTorch wheel. Use `--device cpu` for CPU-only runs, or `--device cuda` to fail fast when CUDA is unavailable.
 
+`configs/wiki-toxic-baseline.yaml` is a deliberately bounded first benchmark: 4,096 rows from the dataset's `balanced_train` split, 2,048 validation rows, and one epoch on CUDA. It is useful for validating the pipeline and producing an initial error analysis; it is not a release-quality model.
+
 ## Layout
 
 - `configs/`: dataset, model, training, and sweep templates.

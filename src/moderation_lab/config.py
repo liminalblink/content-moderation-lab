@@ -21,6 +21,10 @@ class DatasetConfig:
     validation_path: str | None = None
     dataset_name: str | None = None
     dataset_config: str | None = None
+    train_split: str = "train"
+    validation_split: str = "validation"
+    max_train_samples: int | None = None
+    max_validation_samples: int | None = None
     text_column: str = "text"
     label_column: str = "label"
     license: str = ""

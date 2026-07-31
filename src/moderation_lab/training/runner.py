@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 
 from moderation_lab.config import ExperimentConfig
 from moderation_lab.datasets.adapters import load_splits
@@ -26,6 +27,15 @@ def run_training(config: ExperimentConfig) -> Path:
     labels = sorted(set(train_data[config.dataset.label_column]))
     label_to_id = {label: index for index, label in enumerate(labels)}
     tokenizer, model = build_classifier(config.model, len(labels))
+
+    def compute_metrics(evaluation: object) -> dict[str, float]:
+        predictions = evaluation.predictions.argmax(axis=-1)
+        return {
+            "accuracy": accuracy_score(evaluation.label_ids, predictions),
+            "f1": f1_score(evaluation.label_ids, predictions, average="binary", zero_division=0),
+            "precision": precision_score(evaluation.label_ids, predictions, average="binary", zero_division=0),
+            "recall": recall_score(evaluation.label_ids, predictions, average="binary", zero_division=0),
+        }
 
     def tokenize(batch: dict[str, list[object]]) -> dict[str, object]:
         tokenized = tokenizer(batch[config.dataset.text_column], truncation=True, max_length=config.model.max_length)
@@ -50,7 +60,15 @@ def run_training(config: ExperimentConfig) -> Path:
         report_to=[],
         seed=config.run.seed,
     )
-    trainer = Trainer(model=model, args=arguments, train_dataset=train_data, eval_dataset=validation_data, processing_class=tokenizer, data_collator=DataCollatorWithPadding(tokenizer=tokenizer))
+    trainer = Trainer(
+        model=model,
+        args=arguments,
+        train_dataset=train_data,
+        eval_dataset=validation_data,
+        processing_class=tokenizer,
+        data_collator=DataCollatorWithPadding(tokenizer=tokenizer),
+        compute_metrics=compute_metrics,
+    )
     trainer.train()
     evaluation = trainer.evaluate()
     output = trainer.predict(validation_data)

@@ -16,14 +16,21 @@ def load_splits(config: DatasetConfig) -> tuple[Any, Any]:
         if not config.dataset_name:
             raise ValueError("Hugging Face datasets require dataset_name.")
         dataset = load_dataset(config.dataset_name, config.dataset_config)
-        if "validation" not in dataset:
-            raise ValueError("The selected dataset must provide a validation split.")
+        for split in (config.train_split, config.validation_split):
+            if split not in dataset:
+                raise ValueError(f"The selected dataset does not provide the '{split}' split.")
     else:
         raise ValueError(f"Unsupported dataset adapter: {config.adapter}")
 
     if not isinstance(dataset, DatasetDict):
         raise TypeError("Dataset loader did not return named splits.")
     for column in (config.text_column, config.label_column):
-        if column not in dataset["train"].column_names:
+        if column not in dataset[config.train_split].column_names:
             raise ValueError(f"Missing required dataset column: {column}")
-    return dataset["train"], dataset["validation"]
+    train_data = dataset[config.train_split]
+    validation_data = dataset[config.validation_split]
+    if config.max_train_samples:
+        train_data = train_data.select(range(min(config.max_train_samples, len(train_data))))
+    if config.max_validation_samples:
+        validation_data = validation_data.select(range(min(config.max_validation_samples, len(validation_data))))
+    return train_data, validation_data

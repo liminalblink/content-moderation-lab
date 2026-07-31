@@ -1,0 +1,26 @@
+run:
+  name: wiki-toxic-distilbert-baseline
+  seed: 42
+  output_dir: reports/runs
+dataset:
+  adapter: huggingface
+  dataset_name: OxAISH-AL-LLM/wiki_toxic
+  train_split: balanced_train
+  validation_split: validation
+  max_train_samples: 4096
+  max_validation_samples: 2048
+  text_column: comment_text
+  label_column: label
+  license: "CC0-1.0 as listed by the Hugging Face dataset repository; source-card provenance remains incomplete and is documented as a release limitation."
+  attribution: "OxAISH-AL-LLM/wiki_toxic, derived from the Jigsaw Toxic Comment Classification dataset; https://huggingface.co/datasets/OxAISH-AL-LLM/wiki_toxic"
+model:
+  base_model: distilbert-base-uncased
+  max_length: 192
+  freeze_encoder: false
+training:
+  device: cuda
+  learning_rate: 0.00002
+  batch_size: 16
+  epochs: 1
+  weight_decay: 0.01
+  fp16: true
