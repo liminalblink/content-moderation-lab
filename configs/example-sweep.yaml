@@ -1,0 +1,26 @@
+run:
+  name: bert-grid-search
+  seed: 42
+  output_dir: reports/runs
+dataset:
+  adapter: csv
+  train_path: data/raw/train.csv
+  validation_path: data/raw/validation.csv
+  text_column: text
+  label_column: label
+  license: "Record the dataset license before training."
+  attribution: "Record dataset source and citation before training."
+model:
+  base_model: distilbert-base-uncased
+  max_length: 256
+  freeze_encoder: false
+training:
+  device: auto
+  learning_rate: 0.00002
+  batch_size: 16
+  epochs: 3
+  weight_decay: 0.01
+  fp16: true
+sweep:
+  learning_rate: [0.00001, 0.00002]
+  model.freeze_encoder: [true, false]
